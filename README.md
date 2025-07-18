@@ -48,8 +48,8 @@ docker compose up --build
 
 3. **Access the services**
     * Go Client (Frontend API): [http://localhost:8081/poll](http://localhost:8081/poll)
-    * Django Backend(admin): [http://localhost:8000](http://localhost:8000)/admin
-   * Django Backend(vote): [http://localhost:8000](http://localhost:8000)/polls/:id
+    * Django Backend(admin): [http://localhost:8000/admin](http://localhost:8000)
+   * Django Backend(vote): [http://localhost:8000/polls/:id](http://localhost:8000)
 - - -
 
 ### Internal Token
