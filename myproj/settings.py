@@ -68,6 +68,8 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = 'myproj.wsgi.application'
+INTERNAL_API_TOKEN = "super-secret-shared-token-123456"
+
 
 
 # Database

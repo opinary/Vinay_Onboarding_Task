@@ -1,12 +1,123 @@
-<form action="{% url 'polls:vote' question.id %}" method="post">
-{% csrf_token %}
-<fieldset>
-    <legend><h1>{{ question.question_text }}</h1></legend>
-    {% if error_message %}<p><strong>{{ error_message }}</strong></p>{% endif %}
-    {% for choice in question.choice_set.all %}
-        <input type="radio" name="choice" id="choice{{ forloop.counter }}" value="{{ choice.id }}">
-        <label for="choice{{ forloop.counter }}">{{ choice.choice_text }}</label><br>
-    {% endfor %}
-</fieldset>
-<input type="submit" value="Vote">
-</form>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 20px;
+    background-color: #f5f5f5;
+  }
+  
+  .vote-container {
+    background: white;
+    padding: 30px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  }
+  
+  .vote-form {
+    margin: 0;
+  }
+  
+  .form-fieldset {
+    border: none;
+    padding: 0;
+    margin: 0;
+  }
+  
+  .question-title {
+    color: #333;
+    font-size: 24px;
+    margin-bottom: 25px;
+    text-align: center;
+    border-bottom: 2px solid #007bff;
+    padding-bottom: 10px;
+  }
+  
+  .error-message {
+    background: #f8d7da;
+    color: #721c24;
+    padding: 10px;
+    border-radius: 5px;
+    margin-bottom: 20px;
+    border: 1px solid #f5c6cb;
+  }
+  
+  .choice-group {
+    margin-bottom: 15px;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 6px;
+    border: 2px solid transparent;
+    transition: all 0.3s ease;
+    cursor: pointer;
+  }
+  
+  .choice-group:hover {
+    background: #e9ecef;
+    border-color: #007bff;
+  }
+  
+  .choice-group input[type="radio"] {
+    margin-right: 10px;
+    transform: scale(1.2);
+  }
+  
+  .choice-group label {
+    cursor: pointer;
+    font-weight: 500;
+    color: #333;
+    display: block;
+    width: 100%;
+  }
+  
+  .choice-group:has(input:checked) {
+    background: #e3f2fd;
+    border-color: #007bff;
+  }
+  
+  .vote-button {
+    background: #007bff;
+    color: white;
+    padding: 12px 30px;
+    border: none;
+    border-radius: 5px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 20px;
+    width: 100%;
+    transition: background 0.3s ease;
+  }
+  
+  .vote-button:hover {
+    background: #0056b3;
+  }
+  
+  .vote-button:active {
+    transform: translateY(1px);
+  }
+</style>
+
+<div class="vote-container">
+  <form action="{% url 'polls:vote' question.id %}" method="post" class="vote-form">
+    {% csrf_token %}
+    <fieldset class="form-fieldset">
+      <legend><h1 class="question-title">{{ question.question_text }}</h1></legend>
+      
+      {% if error_message %}
+        <div class="error-message">
+          <strong>{{ error_message }}</strong>
+        </div>
+      {% endif %}
+      
+      {% for choice in question.choice_set.all %}
+        <div class="choice-group">
+          <input type="radio" name="choice" id="choice{{ forloop.counter }}" value="{{ choice.id }}">
+          <label for="choice{{ forloop.counter }}">{{ choice.choice_text }}</label>
+        </div>
+      {% endfor %}
+    </fieldset>
+    
+    <input type="submit" value="Vote" class="vote-button">
+  </form>
+</div>

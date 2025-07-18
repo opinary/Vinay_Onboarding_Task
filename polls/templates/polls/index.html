@@ -1,12 +1,79 @@
 {% load static %}
-<link rel="stylesheet" href="{% static 'polls/style.css' %}">
 
-{% if latest_question_list %}
-    <ul>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+    background-color: #f5f5f5;
+  }
+  
+  .poll-item {
+    background: white;
+    margin-bottom: 20px;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  }
+  
+  .poll-title {
+    font-size: 18px;
+    font-weight: bold;
+    color: #333;
+    text-decoration: none;
+    margin-bottom: 15px;
+    display: block;
+  }
+  
+  .poll-title:hover {
+    color: #007bff;
+  }
+  
+  .choices {
+    margin-left: 20px;
+  }
+  
+  .choice-item {
+    padding: 8px 0;
+    border-bottom: 1px solid #eee;
+  }
+  
+  .choice-item:last-child {
+    border-bottom: none;
+  }
+  
+  .votes {
+    color: #666;
+    font-size: 14px;
+  }
+  
+  .no-polls {
+    text-align: center;
+    padding: 40px;
+    color: #666;
+    font-size: 18px;
+  }
+</style>
+
+<div class="container">
+  {% if latest_question_list %}
     {% for question in latest_question_list %}
-        <li><a href="{% url 'polls:detail' question.id %}">{{ question.question_text }}</a></li>
+      <div class="poll-item">
+        
+          {{ question.question_text }}
+        <div class="choices">
+          {% for choice in question.choice_set.all %}
+            <div class="choice-item">
+              {{ choice.choice_text }} — <span class="votes">{{ choice.votes }} vote{{ choice.votes|pluralize }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
     {% endfor %}
-    </ul>
-{% else %}
-    <p>No polls are available.</p>
-{% endif %}
+  {% else %}
+    <div class="no-polls">
+      <p>No polls are available.</p>
+    </div>
+  {% endif %}
+</div>
