@@ -1,90 +1,122 @@
-Polling App (Django + Go)
-A simple polling application using Django (backend) and a Go client that fetches and displays poll data from the Django API via internal networking in Docker.
 
-📦 Project Structure
-bash
-Copy
-Edit
+
+## 🗳️ Polling App – Django + Go + Docker
+
+This is a simple fullstack polling app.
+
+* **Backend:** Django (with token-protected API)
+* **Client:** Go (Gin web framework)
+* **Dockerized:** Ready to run with Docker Compose
+
+---
+
+### 📁 Project Structure
+
+```
 .
-├── django/            # Django app (API provider)
-│   ├── polls/         # Polls app
-│   └── manage.py
-│
-├── go-client/         # Go client (API consumer)
+├── backend/               # Django project and app
+│   ├── myproj/            # Django settings and URLs
+│   ├── polls/             # Django app (models, views, templates)
+│   ├── manage.py
+│   └── Dockerfile         # Django service Dockerfile
+├── GoBackend/             # Go microservice
+│   ├── handler/           # HTTP handlers
+│   ├── service/           # API service logic
 │   ├── main.go
-│   ├── handler/
-│   └── service/
-│
-├── docker-compose.yml
-├── .env               # Shared config (e.g., internal token, base URLs)
-└── README.md
-🚀 Getting Started
-Prerequisites
-Docker
+│   ├── .env               # Internal API token
+│   └── Dockerfile         # Go service Dockerfile
+├── docker-compose.yaml    # Docker orchestration
+└── README.md              # This file
+```
 
-Docker Compose
+---
 
-🔧 Setup & Run
-Clone the repository:
+### 🚀 Quick Start
 
-bash
-Copy
-Edit
-git clone https://github.com/your-username/your-repo.git
-cd your-repo
-Create a .env file in the root directory:
+> Make sure you have Docker + Docker Compose installed.
 
-env
-Copy
-Edit
-INTERNAL_API_TOKEN=super-secret-shared-token-123456
-DJANGO_BASE_URL=http://django:8000
-Build and run the services:
+1. **Clone the repo**
 
-bash
-Copy
-Edit
-docker compose up --build
-Access:
+   ```bash
+   git clone https://github.com/VinayKambar/proj
+   cd proj
+   ```
 
-Django app (admin panel & API): http://localhost:8000
+2. **Start the app**
 
-Go client: http://localhost:8081/poll
+   ```bash
+   docker compose up --build
+   ```
 
-🔐 Internal Token Auth
-The Go client authenticates with the Django backend using a shared internal API token passed via the X-Internal-Token header.
+3. **Access the services**
 
-Make sure the token matches in:
+   * Go Client (Frontend API): [http://localhost:8081/poll](http://localhost:8081/poll)
+   * Django Backend: [http://localhost:8000](http://localhost:8000)
 
-.env (used by both Django and Go)
+---
 
-Django middleware or mixins
+### 🔐 Internal Token
 
-Go client (pollService)
+The Go client fetches data from Django using a shared secret.
 
-🧪 API Testing
-You can test the Django API manually:
+* Defined in `.env` as:
 
-bash
-Copy
-Edit
-curl -H "X-Internal-Token: super-secret-shared-token-123456" http://localhost:8000/polls/?format=json
-⚙️ Tech Stack
-Backend: Django (Python)
+  ```env
+  INTERNAL_API_TOKEN=super-secret-shared-token-123456
+  ```
 
-Client: Go + Gin framework
+* Django uses `RequireInternalTokenMixin` to protect the API.
 
-Containerization: Docker, Docker Compose
+* Go client sends it via the `X-Internal-Token` header.
 
-🐳 Docker Tips
-Free up ports 8000 and 8081 if you get address already in use.
+---
 
-Rebuild from scratch:
+### 🛑 Stopping the app
 
-bash
-Copy
-Edit
+```bash
+docker compose down
+```
+
+To wipe volumes and rebuild clean:
+
+```bash
 docker compose down --volumes
 docker compose up --build
-🧾 License
-MIT — free to use and modify.
+```
+
+---
+
+### ⚙️ Environment Variables
+
+Store your secrets and config in `.env` (auto-loaded by Docker):
+
+```env
+INTERNAL_API_TOKEN=super-secret-shared-token-123456
+DJANGO_ALLOWED_HOSTS=localhost,django
+```
+
+---
+
+### ✅ API Test
+
+Example: Fetch polls via Go client
+
+```bash
+curl http://localhost:8081/poll
+```
+
+Or directly via Django:
+
+```bash
+curl -H "X-Internal-Token: super-secret-shared-token-123456" http://localhost:8000/polls/?format=json
+```
+
+---
+
+### 🧪 Tech Stack
+
+* **Backend:** Django, DRF, SQLite
+* **Client:** Go (Gin)
+* **Auth:** Internal Token (via header)
+* **Containerized:** Docker + Compose
+

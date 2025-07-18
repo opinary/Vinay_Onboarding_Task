@@ -3,11 +3,9 @@ version: "3.9"
 services:
   django:
     build:
-      context: ./myproj
+      context: ./DjangoBackend
     ports:
       - "8000:8000"
-    volumes:
-      - .:/app
     networks:
       - backend
 
@@ -18,8 +16,6 @@ services:
       - django
     ports:
       - "8081:8081"
-    environment:
-      - DJANGO_API_URL=http://django:8000
     networks:
       - backend
 
