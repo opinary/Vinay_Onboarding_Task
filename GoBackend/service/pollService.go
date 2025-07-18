@@ -1,18 +1,32 @@
 package service
 
 import (
+	"encoding/json"
 	"fmt"
 	"io"
 	"net/http"
 )
+
+type Poll struct {
+	ID       int    `json:"id"`
+	Question string `json:"question"`
+	PubDate  string `json:"pub_date"`
+}
 
 type PollService struct {
 	BaseURL string
 	Token   string
 	Client  *http.Client
 }
+type Choice struct {
+	ChoiceText string `json:"choice_text"`
+	Votes      int    `json:"votes"`
+}
 
-// Constructor-like function
+type PollResponse struct {
+	LatestQuestions []Poll `json:"latest_questions"`
+}
+
 func NewPollService(baseURL, token string) *PollService {
 	return &PollService{
 		BaseURL: baseURL,
@@ -21,11 +35,10 @@ func NewPollService(baseURL, token string) *PollService {
 	}
 }
 
-// Method to fetch polls
-func (ps *PollService) FetchPolls() (string, error) {
+func (ps *PollService) FetchPolls() ([]Poll, error) {
 	req, err := http.NewRequest("GET", ps.BaseURL+"/polls/", nil)
 	if err != nil {
-		return "", fmt.Errorf("request creation failed: %v", err)
+		return nil, fmt.Errorf("request creation failed: %v", err)
 	}
 
 	req.Header.Add("X-Internal-Token", ps.Token)
@@ -33,14 +46,21 @@ func (ps *PollService) FetchPolls() (string, error) {
 
 	resp, err := ps.Client.Do(req)
 	if err != nil {
-		return "", fmt.Errorf("failed to fetch from Django API: %v", err)
+		return nil, fmt.Errorf("failed to fetch from Django API: %v", err)
 	}
 	defer resp.Body.Close()
 
 	body, err := io.ReadAll(resp.Body)
 	if err != nil {
-		return "", fmt.Errorf("failed to read response body: %v", err)
+		return nil, fmt.Errorf("failed to read response body: %v", err)
 	}
 
-	return string(body), nil
+	var pollResp PollResponse
+	if err := json.Unmarshal(body, &pollResp); err != nil {
+		return nil, fmt.Errorf("failed to unmarshal JSON: %v", err)
+	}
+
+	return pollResp.LatestQuestions, nil
+
+	// return pollResp.LatestQuestions, nil
 }

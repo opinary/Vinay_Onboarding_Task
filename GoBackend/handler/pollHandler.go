@@ -7,14 +7,19 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-var pollService = service.NewPollService("http://localhost:8000", "super-secret-shared-token-123456")
+var pollService *service.PollService
+
+// Init initializes the handler with a configured PollService
+func Init(ps *service.PollService) {
+	pollService = ps
+}
 
 func GetPolls(c *gin.Context) {
-	response, err := pollService.FetchPolls()
+	polls, err := pollService.FetchPolls()
 	if err != nil {
-		c.String(http.StatusInternalServerError, "Error fetching polls: %v", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
 
-	c.Data(http.StatusOK, "application/json", []byte(response))
+	c.JSON(http.StatusOK, polls)
 }
