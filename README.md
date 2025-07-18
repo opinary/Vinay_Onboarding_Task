@@ -1,21 +1,19 @@
+## Polling App – Django + Go + Docker
 
-
-## 🗳️ Polling App – Django + Go + Docker
-
-This is a simple fullstack polling app.
+This is a simple polling app.
 
 * **Backend:** Django (with token-protected API)
 * **Client:** Go (Gin web framework)
 * **Dockerized:** Ready to run with Docker Compose
 
----
+- - -
 
-### 📁 Project Structure
+### Project Structure
 
 ```
 .
 ├── backend/               # Django project and app
-│   ├── myproj/            # Django settings and URLs
+│   ├── my            # Django settings and URLs
 │   ├── polls/             # Django app (models, views, templates)
 │   ├── manage.py
 │   └── Dockerfile         # Django service Dockerfile
@@ -29,94 +27,91 @@ This is a simple fullstack polling app.
 └── README.md              # This file
 ```
 
----
+- - -
 
-### 🚀 Quick Start
+### Quick Start
 
 > Make sure you have Docker + Docker Compose installed.
 
 1. **Clone the repo**
 
-   ```bash
-   git clone https://github.com/VinayKambar/proj
-   cd proj
-   ```
+``` bash
+git clone https://github.com/VinayKambar/proj
+cd proj
+```
 
 2. **Start the app**
 
-   ```bash
-   docker compose up --build
-   ```
+``` bash
+docker compose up --build
+```
 
 3. **Access the services**
+    * Go Client (Frontend API): [http://localhost:8081/poll](http://localhost:8081/poll)
+    * Django Backend(admin): [http://localhost:8000](http://localhost:8000)/admin
+   * Django Backend(vote): [http://localhost:8000](http://localhost:8000)/polls/:id
+- - -
 
-   * Go Client (Frontend API): [http://localhost:8081/poll](http://localhost:8081/poll)
-   * Django Backend: [http://localhost:8000](http://localhost:8000)
-
----
-
-### 🔐 Internal Token
+### Internal Token
 
 The Go client fetches data from Django using a shared secret.
 
 * Defined in `.env` as:
 
-  ```env
-  INTERNAL_API_TOKEN=super-secret-shared-token-123456
-  ```
+``` env
+INTERNAL_API_TOKEN=super-secret-shared-token-123456
+```
 
 * Django uses `RequireInternalTokenMixin` to protect the API.
-
 * Go client sends it via the `X-Internal-Token` header.
 
----
+- - -
 
-### 🛑 Stopping the app
+### Stopping the app
 
-```bash
+``` bash
 docker compose down
 ```
 
 To wipe volumes and rebuild clean:
 
-```bash
+``` bash
 docker compose down --volumes
 docker compose up --build
 ```
 
----
+- - -
 
-### ⚙️ Environment Variables
+### Environment Variables
 
 Store your secrets and config in `.env` (auto-loaded by Docker):
 
-```env
+``` env
 INTERNAL_API_TOKEN=super-secret-shared-token-123456
 DJANGO_ALLOWED_HOSTS=localhost,django
 ```
 
----
+- - -
 
-### ✅ API Test
+### API Test
 
 Example: Fetch polls via Go client
 
-```bash
+``` bash
 curl http://localhost:8081/poll
 ```
 
 Or directly via Django:
 
-```bash
+``` bash
 curl -H "X-Internal-Token: super-secret-shared-token-123456" http://localhost:8000/polls/?format=json
 ```
 
----
+- - -
 
-### 🧪 Tech Stack
+### Tech Stack
 
-* **Backend:** Django, DRF, SQLite
+* **Backend:** Django, SQLite
 * **Client:** Go (Gin)
 * **Auth:** Internal Token (via header)
 * **Containerized:** Docker + Compose
-
